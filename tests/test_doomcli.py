@@ -1,7 +1,7 @@
 import math
 import unittest
 
-from doomcli import MAP_LAYOUT, Player, build_frame, cast_ray, handle_input, is_wall
+from doomcli import Enemy, GameState, MAP_LAYOUT, Player, build_frame, cast_ray, handle_input, is_wall
 
 
 class DoomCliTests(unittest.TestCase):
@@ -16,20 +16,30 @@ class DoomCliTests(unittest.TestCase):
         self.assertLess(distance, 12.0)
 
     def test_handle_input_moves_player_forward(self) -> None:
-        player = Player(x=3.5, y=3.5, angle=0.0)
-        keep_running = handle_input(player, ord("w"), 0.5, MAP_LAYOUT)
+        state = GameState(player=Player(x=3.5, y=3.5, angle=0.0), enemy=Enemy())
+        keep_running = handle_input(state, ord("w"), 0.5, MAP_LAYOUT)
         self.assertTrue(keep_running)
-        self.assertGreater(player.x, 3.5)
+        self.assertGreater(state.player.x, 3.5)
 
     def test_handle_input_turns_player(self) -> None:
-        player = Player(x=3.5, y=3.5, angle=0.0)
-        handle_input(player, 261, 0.5, MAP_LAYOUT)
-        self.assertGreater(player.angle, 0.0)
+        state = GameState(player=Player(x=3.5, y=3.5, angle=0.0), enemy=Enemy())
+        handle_input(state, 261, 0.5, MAP_LAYOUT)
+        self.assertGreater(state.player.angle, 0.0)
 
     def test_build_frame_returns_expected_dimensions(self) -> None:
-        frame = build_frame(40, 20, Player(x=3.5, y=3.5, angle=math.pi / 4), MAP_LAYOUT)
+        state = GameState(player=Player(x=3.5, y=3.5, angle=math.pi / 4), enemy=Enemy())
+        frame = build_frame(40, 20, state, MAP_LAYOUT)
         self.assertEqual(len(frame), 20)
         self.assertTrue(all(len(row) == 40 for row in frame))
+
+    def test_space_can_drop_enemy(self) -> None:
+        state = GameState(
+            player=Player(x=9.5, y=5.5, angle=0.0),
+            enemy=Enemy(x=11.5, y=5.5, alive=True),
+        )
+        handle_input(state, ord(" "), 0.1, MAP_LAYOUT)
+        self.assertFalse(state.enemy.alive)
+        self.assertTrue(state.won)
 
 
 if __name__ == "__main__":

@@ -9,6 +9,8 @@ It exists because of a meme-level question: could we make Doom run in a CLI, eve
 - ASCII raycast renderer in the terminal
 - WASD movement
 - Arrow-key turning
+- One enemy sprite rendered in-world
+- Space-bar shooting and a simple win condition
 - Wall collision
 - Tiny status HUD
 - No external dependencies beyond Python standard library
@@ -18,6 +20,7 @@ It exists because of a meme-level question: could we make Doom run in a CLI, eve
 - `W` / `S`: move forward and backward
 - `A` / `D`: strafe left and right
 - Left / Right arrows: turn
+- `Space`: shoot
 - `Q`: quit
 
 ## Run
